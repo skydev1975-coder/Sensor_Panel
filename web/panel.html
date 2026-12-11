@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Sensor Panel</title>
+<link rel="icon" href="/web/icon.png">
+<link rel="stylesheet" href="/web/fonts/fonts.css">
+<link rel="stylesheet" href="/web/stage.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body.idle { cursor: none; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #msg { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); font: 600 12px system-ui, sans-serif;
+         color: #fff; background: rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.18); padding: 5px 12px; border-radius: 6px;
+         display: none; z-index: 5; white-space: nowrap; opacity: .85; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<div id="msg"></div>
+<script src="/web/render.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const fit = q.get('fit') || 'contain';
+  const el = document.getElementById('stage');
+  const msg = document.getElementById('msg');
+  let themeName = q.get('theme') || '';
+  let theme = null, stamp = 0;
+  let stage = null;
+
+  function say(t) { msg.textContent = t; msg.style.display = t ? 'block' : 'none'; }
+
+  async function loadTheme() {
+    try {
+      const L = await (await fetch('/api/themes', { cache: 'no-store' })).json();
+      if (!themeName) themeName = L.current || (L.themes[0] && L.themes[0].name);
+      const info = L.themes.find((t) => t.name === themeName);
+      if (!info) { say('Theme "' + themeName + '" not found'); return; }
+      if (theme && info.mtime === stamp) return;
+      const t = await (await fetch('/api/theme/' + encodeURIComponent(themeName), { cache: 'no-store' })).json();
+      theme = t; stamp = info.mtime;
+      document.title = 'Sensor Panel · ' + themeName;
+      if (!stage) stage = new SP.Stage(el, { base: '/themes/' + encodeURIComponent(themeName) + '/' });
+      document.body.style.background = (theme.bg && theme.bg.color) || '#000';
+      layout();
+    } catch (e) { /* server restarting */ }
+  }
+
+  function layout() {
+    if (!theme) return;
+    const W = theme.width, H = theme.height;
+    const vw = innerWidth, vh = innerHeight;
+    let sx = vw / W, sy = vh / H;
+    if (fit === 'contain') sx = sy = Math.min(sx, sy);
+    else if (fit === 'none') sx = sy = 1;
+    el.style.transform = `translate(${(vw - W * sx) / 2}px,${(vh - H * sy) / 2}px) scale(${sx},${sy})`;
+  }
+  addEventListener('resize', layout);
+
+  const feed = new SP.Feed((D, err) => {
+    if (err && feed.fails > 3) say('Waiting for Sensor_Panel on your PC...');
+    else if (D && D.source === 'offline') say('LibreHardwareMonitor is not answering · last readings shown');
+    else if (D && D.source === 'demo') say('Demo values · start LibreHardwareMonitor for real readings');
+    else say('');
+  });
+  feed.start(1000);
+
+  // 30 fps is smooth for gauges and saves power on a panel that runs all day (?fps=60 to change)
+  const minGap = 1000 / Math.max(5, Math.min(120, parseInt(q.get('fps') || '30'))) - 2;
+  let last = performance.now();
+  function frame(t) {
+    if (t - last >= minGap) {
+      const dt = Math.min(0.25, (t - last) / 1000);
+      last = t;
+      if (theme && stage) stage.render(theme, feed.D, feed.hist, Date.now(), dt);
+    }
+    requestAnimationFrame(frame);
+  }
+  loadTheme().then(() => requestAnimationFrame(frame));
+  setInterval(loadTheme, 2000); // live-reload when the theme is saved in the editor
+
+  // hide the mouse pointer when idle, double-click for full screen
+  let idleT;
+  addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2000); });
+  addEventListener('dblclick', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); });
+  // keep phone screens awake when supported
+  if (navigator.wakeLock) { const lock = () => navigator.wakeLock.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lock()); }
+})();
+</script>
+</body>
+</html>

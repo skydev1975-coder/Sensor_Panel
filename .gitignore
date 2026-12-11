@@ -1,0 +1,6 @@
+settings.json
+.editor_window/
+.panel_window/
+themes_deleted/
+__pycache__/
+*.pyc

@@ -1,0 +1,9 @@
+/* Shared stage styles (editor + panel) */
+.sp-stage { position: relative; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.sp-bg, .sp-bgimg, .sp-layer, .sp-fx, .sp-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-bgimg, .sp-overlay { display: none; pointer-events: none; user-select: none; }
+.sp-fx, .sp-overlay { pointer-events: none; }
+.sp-it { position: absolute; box-sizing: border-box; }
+.sp-it > svg { display: block; }
+.sp-empty { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 1px dashed rgba(255,255,255,.35); color: rgba(255,255,255,.6); font: 600 12px system-ui, sans-serif; box-sizing: border-box; }

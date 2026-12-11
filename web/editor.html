@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sensor_Panel Editor</title>
+<link rel="icon" href="/web/icon.png">
+<link rel="stylesheet" href="/web/fonts/fonts.css">
+<link rel="stylesheet" href="/web/stage.css">
+<link rel="stylesheet" href="/web/editor.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><img src="/web/icon.png" alt=""><b>SENSOR<i>_</i>PANEL</b></div>
+    <select class="top" id="themeSel" title="Open a theme"></select>
+    <span class="dirty-dot" title="Unsaved changes"></span>
+    <button class="btn" id="bNew" data-ic="plus" title="New theme">New</button>
+    <button class="btn" id="bSave" data-ic="save" title="Save (Ctrl+S)">Save</button>
+    <button class="btn icon" id="bMore" data-ic="dots" title="Theme menu: save as, rename, export, import, delete"></button>
+    <span class="sep"></span>
+    <button class="btn icon" id="bUndo" data-ic="undo" title="Undo (Ctrl+Z)"></button>
+    <button class="btn icon" id="bRedo" data-ic="redo" title="Redo (Ctrl+Y)"></button>
+    <span class="grow"></span>
+    <button class="btn" id="bPreview" data-ic="eye" title="Preview without editing frames">Preview</button>
+    <button class="btn primary" id="bShow" data-ic="screen" title="Show the panel full screen on a monitor, or on your phone">Show Panel</button>
+    <span class="sep"></span>
+    <button class="btn icon" id="bSettings" data-ic="gear" title="Settings"></button>
+    <button class="btn icon" id="bHelp" data-ic="help" title="Shortcuts and tips"></button>
+    <button class="btn" id="bSupport" data-ic="coffee" title="Support skyDev">Support</button>
+  </header>
+
+  <div id="main">
+    <aside id="left">
+      <div class="tabs"><button data-tab="add" class="on">Add</button><button data-tab="layers">Layers</button></div>
+      <div class="scroll" id="tab-add"></div>
+      <div class="scroll" id="tab-layers" style="display:none">
+        <div class="layers" id="layers"></div>
+      </div>
+      <div class="layer-tools" id="layerTools" style="display:none">
+        <button class="btn sm icon" data-act="front" data-ic="front" title="Bring to front"></button>
+        <button class="btn sm icon" data-act="up" data-ic="up" title="Move up"></button>
+        <button class="btn sm icon" data-act="down" data-ic="down" title="Move down"></button>
+        <button class="btn sm icon" data-act="back" data-ic="back" title="Send to back"></button>
+        <button class="btn sm icon" data-act="dup" data-ic="copy" title="Duplicate (Ctrl+D)"></button>
+        <button class="btn sm icon danger" data-act="del" data-ic="trash" title="Delete (Del)"></button>
+      </div>
+    </aside>
+
+    <section id="center">
+      <div id="toolbar2">
+        <span class="lab">Zoom</span>
+        <button class="btn sm icon" id="zOut" data-ic="minus" title="Zoom out (-)"></button>
+        <button class="btn sm" id="zFit" title="Fit to window (0)">Fit</button>
+        <button class="btn sm" id="z100" title="Actual size (1)">100%</button>
+        <button class="btn sm icon" id="zIn" data-ic="plus" title="Zoom in (+)"></button>
+        <span class="lab">Grid</span>
+        <button class="btn sm" id="gShow" data-ic="grid" title="Show grid (G)">Show</button>
+        <button class="btn sm" id="gSnap" data-ic="magnet" title="Snap to grid and to other items">Snap</button>
+        <select class="top" id="gSize" style="height:28px" title="Grid size">
+          <option value="4">4 px</option><option value="8">8 px</option><option value="10">10 px</option><option value="16">16 px</option><option value="20">20 px</option><option value="32">32 px</option>
+        </select>
+        <span class="lab">Data</span>
+        <button class="btn sm" id="dLive" title="Live sensors from LibreHardwareMonitor, or demo values">Live</button>
+      </div>
+      <div id="viewport">
+        <div id="pad">
+          <div id="host">
+            <div id="stage"></div>
+            <canvas id="grid"></canvas>
+            <div id="over"><div id="marquee"></div><div id="sizeTag"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="empty">Loading…</div>
+    </section>
+
+    <aside id="right">
+      <div class="tabs"><button data-rtab="item" class="on">Item</button><button data-rtab="panel">Panel</button></div>
+      <div class="scroll" id="props"></div>
+    </aside>
+  </div>
+
+  <footer id="status">
+    <span id="stSrc"><span class="dot demo"></span>Connecting…</span>
+    <span id="stSel"></span>
+    <span class="grow"></span>
+    <span id="stPos"></span>
+    <span id="stZoom"></span>
+    <span id="stSave"></span>
+  </footer>
+</div>
+
+<div id="ctx"></div>
+<div id="toast"></div>
+<input type="file" id="fileImg" accept="image/*,.svg,.gif,.webp" multiple hidden>
+<input type="file" id="fileZip" accept=".zip" hidden>
+<input type="file" id="fileFont" accept=".ttf,.otf,.woff,.woff2" hidden>
+
+<script src="/web/render.js"></script>
+<script src="/web/modules.js"></script>
+<script src="/web/editor.js"></script>
+</body>
+</html>
